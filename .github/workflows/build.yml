@@ -1,0 +1,31 @@
+name: Build Sonic 2 Aug 21st ROM
+
+on:
+  push:
+    branches: [ master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Hämta källkod
+        uses: actions/checkout@v4
+
+      - name: Kompilera ROM med ASM68K
+        shell: cmd
+        run: |
+          if exist build.bat (
+            call build.bat
+          ) else (
+            ASM68K.exe /p sonic2alpha.asm, sonic2built.bin, , sonic2alpha.lst
+          )
+
+      - name: Ladda upp färdig ROM-fil
+        uses: actions/upload-artifact@v4
+        with:
+          name: sonic2-aug21-rom
+          path: |
+            *.bin
+            !sonic2alpha.bin
